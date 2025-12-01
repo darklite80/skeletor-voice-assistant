@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💀🎤 Talk to Skeletor - Voice Enabled</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(26, 26, 46, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 2px solid #533483;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #533483 0%, #7c3aed 100%);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px solid #a855f7;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #e9d5ff;
+            font-size: 0.9em;
+        }
+
+        .status {
+            padding: 10px 25px;
+            background: #1f1f3a;
+            border-bottom: 1px solid #533483;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #9ca3af;
+            font-size: 0.85em;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: #10b981;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-btn:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: #10b981;
+            animation: pulse-green 1.5s infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            padding: 25px;
+            background: #1a1a2e;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: #0f0f1e;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #533483;
+            border-radius: 4px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .user .avatar {
+            background: #2563eb;
+        }
+
+        .assistant .avatar {
+            background: #7c3aed;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .user .message-content {
+            background: #2563eb;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .assistant .message-content {
+            background: #533483;
+            color: #fff;
+            border-bottom-left-radius: 4px;
+        }
+
+        .input-container {
+            padding: 20px 25px;
+            background: #1f1f3a;
+            border-top: 2px solid #533483;
+            display: flex;
+            gap: 12px;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #533483;
+            border-radius: 12px;
+            background: #2a2a4a;
+            color: white;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #messageInput:focus {
+            border-color: #7c3aed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-btn.recording {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            animation: pulse-red 1s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .typing-indicator {
+            display: none;
+            gap: 12px;
+            padding: 12px 18px;
+            background: #533483;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            max-width: fit-content;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a855f7;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .wake-word-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .wake-word-indicator.show {
+            display: block;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+                height: 100vh;
+            }
+
+            .chat-container {
+                height: calc(100vh - 320px);
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wake-word-indicator" id="wakeWordIndicator">
+        🎤 Wake word detected: "Skeletor"
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>💀🎤 Talk to Skeletor</h1>
+            <p>Evil Overlord • Master of SCIENCE! • Voice Enabled</p>
+            <p style="font-size: 0.75em; margin-top: 5px;">📱 Mobile: Use 🎤 Voice button (wake word may not work on all browsers)</p>
+        </div>
+
+        <div class="status">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Connecting...</span>
+            </div>
+            <div class="controls">
+                <button class="control-btn" id="voiceToggle" onclick="toggleVoiceMode()">
+                    🎤 Voice Mode: <span id="voiceModeStatus">OFF</span>
+                </button>
+                <button class="control-btn" id="wakeWordToggle" onclick="toggleWakeWord()">
+                    👂 Wake Word: <span id="wakeWordStatus">OFF</span>
+                </button>
+                <button class="control-btn" onclick="clearChat()">🗑️ Clear</button>
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message assistant">
+                <div class="avatar">💀</div>
+                <div class="message-content">
+                    Nyeh heh heh! I am Skeletor! What do you want, fool?
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Type or use voice..."
+                onkeypress="handleKeyPress(event)"
+            />
+            <div class="button-group">
+                <button class="action-btn" id="voiceBtn" onclick="toggleVoiceInput()">
+                    🎤 Voice
+                </button>
+                <button class="action-btn" id="sendBtn" onclick="sendMessage()">
+                    ✉️ Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SESSION_ID = 'web_' + Date.now();
+        let isWaiting = false;
+        let voiceModeEnabled = false;
+        let wakeWordListening = false;
+        let recognition = null;
+        let isRecording = false;
+
+        // Check for browser speech support
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const speechSupported = !!SpeechRecognition;
+
+        if (!speechSupported) {
+            alert('Your browser does not support speech recognition. Please use Chrome, Edge, or Safari.');
+        }
+
+        // Initialize speech recognition
+        if (speechSupported) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = handleSpeechResult;
+            recognition.onerror = handleSpeechError;
+            recognition.onend = handleSpeechEnd;
+        }
+
+        // Check status on load
+        window.addEventListener('load', checkStatus);
+
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+
+                if (data.status === 'online') {
+                    statusDot.classList.add('online');
+                    statusText.textContent = data.voice_enabled ? '🎤 Voice Ready' : 'Online';
+                } else {
+                    statusDot.classList.remove('online');
+                    statusText.textContent = data.message || 'Offline';
+                }
+            } catch (error) {
+                document.getElementById('statusText').textContent = 'Connection error';
+            }
+        }
+
+        function toggleVoiceMode() {
+            voiceModeEnabled = !voiceModeEnabled;
+            document.getElementById('voiceModeStatus').textContent = voiceModeEnabled ? 'ON' : 'OFF';
+            document.getElementById('voiceToggle').classList.toggle('active', voiceModeEnabled);
+
+            if (!voiceModeEnabled && wakeWordListening) {
+                toggleWakeWord(); // Turn off wake word if voice mode is disabled
+            }
+        }
+
+        function toggleWakeWord() {
+            if (!voiceModeEnabled) {
+                alert('Please enable Voice Mode first!');
+                return;
+            }
+
+            wakeWordListening = !wakeWordListening;
+            document.getElementById('wakeWordStatus').textContent = wakeWordListening ? 'ON' : 'OFF';
+            document.getElementById('wakeWordToggle').classList.toggle('active', wakeWordListening);
+
+            if (wakeWordListening) {
+                startWakeWordListening();
+            } else {
+                stopWakeWordListening();
+            }
+        }
+
+        function startWakeWordListening() {
+            if (!speechSupported || !wakeWordListening) return;
+
+            try {
+                recognition.continuous = true;
+                recognition.start();
+                console.log('Wake word listening started...');
+            } catch (error) {
+                console.error('Error starting recognition:', error);
+                // Mobile fallback: try without continuous mode
+                if (error.name === 'NotAllowedError' || error.toString().includes('already started')) {
+                    console.log('Trying mobile fallback...');
+                    setTimeout(() => {
+                        try {
+                            recognition.continuous = false;
+                            recognition.start();
+                        } catch (e) {
+                            console.error('Mobile fallback failed:', e);
+                            alert('Voice recognition not available. Please try the manual voice button instead.');
+                            wakeWordListening = false;
+                            document.getElementById('wakeWordStatus').textContent = 'OFF';
+                        }
+                    }, 500);
+                }
+            }
+        }
+
+        function stopWakeWordListening() {
+            if (recognition) {
+                recognition.continuous = false;
+                recognition.stop();
+            }
+        }
+
+        function handleSpeechResult(event) {
+            const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+            console.log('Heard:', transcript);
+
+            if (wakeWordListening) {
+                // Check for wake word
+                if (transcript.includes('skeletor')) {
+                    console.log('Wake word detected!');
+                    showWakeWordIndicator();
+                    // Stop continuous listening temporarily
+                    wakeWordListening = false;
+                    recognition.stop();
+
+                    // Start one-shot command recording
+                    setTimeout(() => {
+                        startCommandRecording();
+                    }, 500);
+                } else {
+                    // Continue listening for wake word
+                    if (wakeWordListening) {
+                        recognition.start();
+                    }
+                }
+            } else {
+                // Regular voice command
+                document.getElementById('messageInput').value = transcript;
+                sendMessage();
+            }
+        }
+
+        function startCommandRecording() {
+            console.log('Listening for command...');
+            recognition.continuous = false;
+            recognition.start();
+        }
+
+        function handleSpeechError(event) {
+            console.error('Speech recognition error:', event.error);
+
+            // Handle different error types
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                alert('Microphone access denied. Please enable microphone permissions in your browser settings.');
+                wakeWordListening = false;
+                document.getElementById('wakeWordStatus').textContent = 'OFF';
+                document.getElementById('wakeWordToggle').classList.remove('active');
+                return;
+            }
+
+            if (event.error === 'no-speech') {
+                console.log('No speech detected, continuing...');
+            }
+
+            if (event.error === 'aborted') {
+                console.log('Recognition aborted');
+                return;
+            }
+
+            // Restart for other errors
+            if (wakeWordListening && !['no-speech', 'aborted'].includes(event.error)) {
+                setTimeout(() => {
+                    if (wakeWordListening) {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.error('Error restarting:', e);
+                        }
+                    }
+                }, 1500);
+            }
+        }
+
+        function handleSpeechEnd() {
+            console.log('Speech recognition ended');
+            if (wakeWordListening) {
+                // Resume wake word listening
+                setTimeout(() => {
+                    wakeWordListening = true;
+                    document.getElementById('wakeWordStatus').textContent = 'ON';
+                    startWakeWordListening();
+                }, 1000);
+            }
+        }
+
+        function showWakeWordIndicator() {
+            const indicator = document.getElementById('wakeWordIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+
+        function toggleVoiceInput() {
+            if (!speechSupported) {
+                alert('Speech recognition not supported in this browser. Please use Chrome, Edge, or Safari.');
+                return;
+            }
+
+            if (isRecording) {
+                try {
+                    recognition.stop();
+                } catch (e) {
+                    console.error('Error stopping recognition:', e);
+                }
+                isRecording = false;
+                document.getElementById('voiceBtn').classList.remove('recording');
+                document.getElementById('voiceBtn').innerHTML = '🎤 Voice';
+            } else {
+                try {
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+                    recognition.maxAlternatives = 1;
+                    recognition.start();
+                    isRecording = true;
+                    document.getElementById('voiceBtn').classList.add('recording');
+                    document.getElementById('voiceBtn').innerHTML = '⏹️ Stop';
+                    console.log('Voice recording started');
+                } catch (error) {
+                    console.error('Error starting voice input:', error);
+                    alert('Could not start voice input. Make sure microphone permissions are enabled.');
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                    document.getElementById('voiceBtn').innerHTML = '🎤 Voice';
+                }
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !isWaiting) {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message || isWaiting) return;
+
+            // Stop recording if active
+            if (isRecording) {
+                toggleVoiceInput();
+            }
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            isWaiting = true;
+
+            const sendBtn = document.getElementById('sendBtn');
+            const voiceBtn = document.getElementById('voiceBtn');
+            sendBtn.disabled = true;
+            voiceBtn.disabled = true;
+
+            // Show typing indicator
+            showTyping();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: SESSION_ID,
+                        voice_enabled: voiceModeEnabled
+                    })
+                });
+
+                const data = await response.json();
+
+                // Hide typing indicator
+                hideTyping();
+
+                if (data.success) {
+                    addMessage(data.response, 'assistant');
+
+                    // Play audio if voice mode enabled
+                    if (voiceModeEnabled && data.audio_url) {
+                        playAudio(data.audio_url);
+                    }
+                } else {
+                    addMessage(data.response || 'Error!', 'assistant');
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage('Connection to Snake Mountain lost!', 'assistant');
+            } finally {
+                isWaiting = false;
+                sendBtn.disabled = false;
+                voiceBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        function playAudio(audioUrl) {
+            const audio = new Audio(audioUrl);
+            audio.play().catch(err => {
+                console.error('Error playing audio:', err);
+            });
+        }
+
+        function addMessage(text, sender) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = sender === 'user' ? '👤' : '💀';
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.textContent = text;
+
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            const chatContainer = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typingIndicator';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = '💀';
+
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator show';
+            indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(indicator);
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) {
+                typing.remove();
+            }
+        }
+
+        async function clearChat() {
+            if (!confirm('Clear your conversation with Skeletor?')) return;
+
+            try {
+                await fetch('/api/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_id: SESSION_ID
+                    })
+                });
+
+                const chatContainer = document.getElementById('chatContainer');
+                chatContainer.innerHTML = `
+                    <div class="message assistant">
+                        <div class="avatar">💀</div>
+                        <div class="message-content">
+                            Nyeh heh heh! I am Skeletor! What do you want, fool?
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                alert('Failed to clear chat');
+            }
+        }
+    </script>
+</body>
+</html>

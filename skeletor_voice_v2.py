@@ -87,6 +87,49 @@ class SkeletorVoice:
             logger.error(f"Error in Skeletor voice synthesis: {e}")
             raise
 
+    def generate_audio_file(self, text, output_path, volume=60):
+        """
+        Generate Skeletor voice audio file without playing it.
+
+        Args:
+            text: Text to synthesize
+            output_path: Path to save the audio file
+            volume: Volume level (0-100, not used in file generation)
+
+        Returns:
+            str: Path to the generated audio file
+        """
+        try:
+            escaped_text = text.replace("'", "'\\''")
+
+            # Create temp file for original voice
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp_orig:
+                tmp_orig_path = tmp_orig.name
+
+            try:
+                # Generate original voice with Piper
+                piper_cmd = f"""echo '{escaped_text}' | {self.piper.piper} --model {self.piper.voice_onnx} --config {self.piper.voice_json} --output_file {tmp_orig_path}"""
+                subprocess.run(piper_cmd, shell=True, check=True, capture_output=True)
+
+                # Apply Skeletor voice effects with SoX
+                sox_cmd = f"""sox {tmp_orig_path} {output_path} \
+                    pitch 300 \
+                    tempo 1.15 \
+                    treble +8 \
+                    overdrive 10 5"""
+
+                subprocess.run(sox_cmd, shell=True, check=True, capture_output=True)
+
+                return output_path
+
+            finally:
+                if os.path.exists(tmp_orig_path):
+                    os.remove(tmp_orig_path)
+
+        except Exception as e:
+            logger.error(f"Error generating audio file: {e}")
+            raise
+
 
 def test_voice():
     """Test the improved Skeletor voice"""
